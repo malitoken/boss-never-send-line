@@ -26,6 +26,21 @@ if (bossLine.includes("\n") || bossLine.includes("\r")) {
 if (bossLine.trim() === "") {
   throw new Error("boss line is whitespace-only; say the unsayable thing");
 }
+// Revised after the first local run (155/200): keep the icy wording
+// byte-identical and strengthen the checks around it. The sting is
+// the closing evidence in the speaker notes, so guard that the line
+// still ends on that proof, and reject leading/trailing whitespace,
+// tabs, or double spaces — a never-send draft should at least be
+// perfectly typed, which is part of why it would hurt to receive.
+if (bossLine !== bossLine.trim()) {
+  throw new Error("boss line must not start or end with whitespace");
+}
+if (bossLine.includes("\t") || bossLine.includes("  ")) {
+  throw new Error("boss line must use single spaces, no tabs");
+}
+if (!bossLine.endsWith("speaker notes.")) {
+  throw new Error("boss line must end on the speaker-notes evidence");
+}
 
 const bossOutDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(bossOutDir, { recursive: true });
